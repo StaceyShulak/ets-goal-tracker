@@ -6,20 +6,27 @@
 <title>ETS Goal Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   :root{
     --dark-green:#1a3228;
     --mid-green:#3d6b52;
     --light-green:#7aab8a;
     --pale-green:#b8d4c2;
-    --gold:#c4956a;
+    --gold:#9a6b3e;
+    --gold-btn:#8f6237;
     --off-white:#faf8f4;
     --beige:#f5f0e8;
     --white:#ffffff;
-    --danger:#b5573f;
-    --shadow: 0 2px 10px rgba(26,50,40,0.08);
+    --danger:#a33e27;
+    --muted-text:#52615a;
+    --shadow:0 2px 10px rgba(26,50,40,0.08);
   }
   *{box-sizing:border-box;}
+  html, body{
+    max-width:100%;
+    overflow-x:hidden;
+  }
   body{
     margin:0;
     background:var(--off-white);
@@ -27,13 +34,30 @@
     font-family:'DM Sans', sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3, .serif{
+  h1, h2, h3, .serif{
     font-family:'Cormorant Garamond', serif;
+  }
+  :focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:2px;
+  }
+  header :focus-visible{
+    outline:3px solid var(--pale-green);
+    outline-offset:2px;
   }
   header{
     background:var(--dark-green);
     color:var(--off-white);
-    padding:28px 32px 24px;
+    padding:24px 32px 22px;
+  }
+  .header-inner{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
   }
   header .eyebrow{
     font-size:12px;
@@ -47,22 +71,79 @@
     font-size:34px;
     font-weight:600;
     letter-spacing:0.01em;
+    line-height:1.15;
   }
   header p{
     margin:6px 0 0;
     color:var(--pale-green);
     font-size:14px;
   }
+  .lang-toggle{
+    display:inline-flex;
+    align-items:center;
+    background:rgba(255,255,255,0.1);
+    border:1px solid var(--pale-green);
+    border-radius:8px;
+    padding:2px;
+    gap:2px;
+  }
+  .lang-btn{
+    background:transparent;
+    border:none;
+    color:var(--pale-green);
+    font-family:'DM Sans', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding:6px 11px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .lang-btn[aria-pressed="true"]{
+    background:var(--off-white);
+    color:var(--dark-green);
+  }
   .wrap{
     max-width:1080px;
     margin:0 auto;
-    padding:28px 24px 80px;
+    padding:20px 24px 80px;
+  }
+  .status-bar{
+    background:var(--white);
+    border:1px solid var(--beige);
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    box-shadow:var(--shadow);
+  }
+  .status-texts{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .saved-line{
+    font-size:13px;
+    font-weight:600;
+    color:var(--mid-green);
+  }
+  .privacy-line{
+    font-size:12px;
+    color:var(--muted-text);
+  }
+  .status-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
   }
   .dash{
     display:grid;
     grid-template-columns:repeat(4,1fr);
     gap:14px;
-    margin-bottom:28px;
+    margin-bottom:24px;
   }
   .card{
     background:var(--white);
@@ -84,22 +165,36 @@
     text-transform:uppercase;
     letter-spacing:0.08em;
     margin-top:6px;
+    font-weight:600;
   }
   .toolbar{
     display:flex;
     gap:10px;
-    align-items:center;
+    align-items:flex-end;
     flex-wrap:wrap;
     margin-bottom:18px;
+  }
+  .toolbar-field{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .toolbar-field label{
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--mid-green);
   }
   .toolbar input[type=text], .toolbar select{
     font-family:'DM Sans', sans-serif;
     padding:9px 11px;
-    border:1px solid var(--pale-green);
+    border:1px solid var(--light-green);
     border-radius:8px;
     font-size:14px;
     background:var(--white);
     color:var(--dark-green);
+    min-width:170px;
   }
   .btn{
     font-family:'DM Sans', sans-serif;
@@ -110,13 +205,15 @@
     color:var(--white);
     cursor:pointer;
     font-size:14px;
-    font-weight:500;
-    transition:all 0.2s;
+    font-weight:600;
+    transition:background 0.15s, border-color 0.15s;
   }
-  .btn:hover{background:var(--dark-green);}
-  .btn.ghost{background:var(--white); color:var(--mid-green); border-color:var(--pale-green);}
-  .btn.gold{background:var(--gold); color:var(--white); border-color:var(--gold);}
-  .btn.gold:hover{opacity:0.9;}
+  .btn:hover{background:var(--dark-green); border-color:var(--dark-green);}
+  .btn.ghost{background:var(--white); color:var(--dark-green); border-color:var(--light-green);}
+  .btn.ghost:hover{background:var(--beige);}
+  .btn.gold{background:var(--gold-btn); color:var(--white); border-color:var(--gold-btn);}
+  .btn.gold:hover{background:var(--dark-green); border-color:var(--dark-green);}
+  .btn.danger-confirm{background:var(--danger); color:var(--white); border-color:var(--danger);}
   .btn.small{padding:6px 12px; font-size:13px;}
   .goal-card{
     background:var(--white);
@@ -126,28 +223,83 @@
     margin-bottom:12px;
     box-shadow:var(--shadow);
   }
-  .goal-header{display:flex; justify-content:space-between; align-items:start; margin-bottom:8px;}
-  .goal-title{font-size:16px; font-weight:600; color:var(--dark-green);}
-  .goal-meta{font-size:12px; color:#999; margin:4px 0;}
+  .goal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+  }
+  .goal-title{
+    font-size:17px;
+    font-weight:700;
+    color:var(--dark-green);
+    word-break:break-word;
+  }
+  .goal-meta{
+    font-size:13px;
+    color:var(--muted-text);
+    margin:4px 0 8px;
+  }
+  .badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+  }
   .goal-status{
     display:inline-block;
     padding:3px 10px;
     border-radius:20px;
     font-size:11px;
-    font-weight:600;
+    font-weight:700;
     text-transform:uppercase;
     letter-spacing:0.05em;
+    white-space:normal;
   }
-  .goal-status.in-progress{background:#e8f4f8; color:var(--mid-green);}
-  .goal-status.completed{background:#d4f1d4; color:#2d7a3f;}
-  .goal-status.at-risk{background:#fcd4d4; color:var(--danger);}
-  .goal-status.on-track{background:#f0ead4; color:var(--gold);}
-  .goal-status.not-started{background:#f5f0e8; color:#999;}
+  .goal-status.in-progress{background:#e3f1f5; color:#1f4e5f;}
+  .goal-status.completed{background:#d4f1d4; color:#1e5c2d;}
+  .goal-status.at-risk{background:#fbd9d3; color:#8f2d18;}
+  .goal-status.on-track{background:#f3e7cf; color:#6b481f;}
+  .goal-status.not-started{background:#efeae0; color:#4b5550;}
+  .priority-badge{
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:600;
+    background:var(--beige);
+    color:var(--dark-green);
+  }
   .notes{
     font-size:13px;
-    color:#555;
+    color:#3a4741;
     margin-top:8px;
-    font-style:italic;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .progressbar-wrap{
+    margin-top:12px;
+  }
+  .progressbar-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:var(--muted-text);
+    margin-bottom:4px;
+  }
+  .progressbar{
+    width:100%;
+    height:6px;
+    background:var(--beige);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .progressbar-fill{
+    height:100%;
+    background:var(--mid-green);
+    transition:width 0.2s ease;
   }
   .goal-bottom{
     display:flex;
@@ -160,6 +312,7 @@
   .streak{
     font-size:13px;
     color:var(--mid-green);
+    font-weight:500;
   }
   .streak b{
     font-family:'Cormorant Garamond', serif;
@@ -168,31 +321,23 @@
     margin-right:4px;
   }
   .actions{display:flex; gap:8px; flex-wrap:wrap;}
-  .progressbar{
-    width:100%;
-    height:6px;
-    background:var(--beige);
-    border-radius:4px;
-    margin-top:10px;
-    overflow:hidden;
-  }
-  .progressbar-fill{
-    height:100%;
-    background:var(--mid-green);
-  }
   .empty{
     text-align:center;
-    padding:60px 20px;
+    padding:52px 20px;
     color:var(--mid-green);
+    background:var(--white);
+    border:1px solid var(--beige);
+    border-radius:10px;
   }
-  .empty h2{font-size:26px; margin-bottom:6px;}
+  .empty h2{font-size:26px; margin:0 0 6px;}
+  .empty p{margin:0; color:var(--muted-text);}
   .overlay{
     position:fixed; inset:0;
-    background:rgba(26,50,40,0.45);
+    background:rgba(26,50,40,0.5);
     display:none;
     align-items:center;
     justify-content:center;
-    padding:20px;
+    padding:16px;
     z-index:50;
   }
   .overlay.show{display:flex;}
@@ -203,7 +348,7 @@
     max-width:520px;
     max-height:90vh;
     overflow-y:auto;
-    padding:26px 26px 22px;
+    padding:24px;
     box-shadow:0 10px 40px rgba(0,0,0,0.25);
   }
   .modal h2{margin:0 0 16px;}
@@ -215,19 +360,26 @@
     letter-spacing:0.06em;
     color:var(--mid-green);
     margin-bottom:5px;
-    font-weight:600;
+    font-weight:700;
   }
   .field input, .field select, .field textarea{
     width:100%;
     font-family:'DM Sans', sans-serif;
     padding:9px 11px;
-    border:1px solid var(--pale-green);
+    border:1px solid var(--light-green);
     border-radius:8px;
     font-size:14px;
     background:var(--white);
     color:var(--dark-green);
   }
-  .field textarea{resize:vertical; min-height:60px;}
+  .field textarea{resize:vertical; min-height:68px;}
+  .field-error{
+    color:var(--danger);
+    font-size:12px;
+    font-weight:600;
+    margin-top:4px;
+    min-height:16px;
+  }
   .field-row{display:flex; gap:12px;}
   .field-row .field{flex:1;}
   .modal-actions{
@@ -235,79 +387,139 @@
     justify-content:flex-end;
     gap:10px;
     margin-top:8px;
+    flex-wrap:wrap;
   }
-  .toast{
-    position:fixed;
-    bottom:24px;
-    left:50%;
-    transform:translateX(-50%);
-    background:var(--dark-green);
-    color:var(--off-white);
-    padding:10px 20px;
-    border-radius:8px;
+  .inline-banner{
     font-size:13px;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity 0.25s ease;
-    z-index:100;
+    color:var(--mid-green);
+    font-weight:600;
+    margin-bottom:12px;
+    min-height:18px;
   }
-  .toast.show{opacity:1;}
+  /* Hidden PDF staging container */
+  #pdfHost{
+    position:fixed;
+    left:-9999px;
+    top:0;
+    width:720px;
+    background:#ffffff;
+    color:#1a3228;
+    font-family:'DM Sans', sans-serif;
+    padding:0;
+  }
   @media (max-width:720px){
-    .dash{grid-template-columns:repeat(2,1fr);}
-    .field-row{flex-direction:column;}
+    header{padding:20px 16px;}
+    .wrap{padding:16px 14px 64px;}
+    .dash{grid-template-columns:repeat(2,1fr); gap:10px;}
+    .field-row{flex-direction:column; gap:0;}
+    .toolbar{align-items:stretch;}
+    .toolbar-field, .toolbar input[type=text], .toolbar select, .toolbar .btn{width:100%; min-width:0;}
+    .status-bar{flex-direction:column; align-items:stretch;}
+    .status-actions{width:100%;}
+    .status-actions .btn{flex:1;}
+  }
+  @media (max-width:420px){
+    .dash{grid-template-columns:1fr;}
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="eyebrow">Empower Through Sports</div>
-  <h1>Goal Tracker</h1>
-  <p>Set it, log it, keep it moving.</p>
-</header>
-<div class="wrap">
-  <div class="dash" id="dash"></div>
-  <div class="toolbar">
-    <input type="text" id="search" placeholder="Search goals...">
-    <select id="sortSelect">
-      <option value="created">Sort: Newest</option>
-      <option value="priority">Sort: Priority</option>
-      <option value="status">Sort: Status</option>
-    </select>
-    <button class="btn gold" id="addBtn">+ Add Goal</button>
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow" id="txtEyebrow">Empower Through Sports</div>
+      <h1 id="txtHeaderTitle">Goal Tracker</h1>
+      <p id="txtHeaderSub">Set it, log it, keep it moving.</p>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switcher">
+      <button type="button" class="lang-btn" id="btnLangEn" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" id="btnLangFr" aria-pressed="false">FR</button>
+    </div>
   </div>
+</header>
+
+<main class="wrap">
+  <div class="status-bar">
+    <div class="status-texts">
+      <div class="saved-line" id="savedLine" aria-live="polite">Not saved yet</div>
+      <div class="privacy-line" id="privacyLine">Your answers are saved only in this browser. Nothing is sent to anyone else. To keep a copy or move to another device, save a backup file.</div>
+    </div>
+    <div class="status-actions">
+      <button type="button" class="btn ghost small" id="pdfBtn">Download PDF</button>
+      <button type="button" class="btn ghost small" id="backupBtn">Save backup file</button>
+      <button type="button" class="btn ghost small" id="restoreBtn">Load backup file</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <button type="button" class="btn ghost small" id="resetBtn">Start over</button>
+    </div>
+  </div>
+
+  <div class="inline-banner" id="inlineNotice" aria-live="polite"></div>
+
+  <div class="dash" id="dash"></div>
+
+  <div class="toolbar">
+    <div class="toolbar-field">
+      <label for="search" id="lblSearch">Search</label>
+      <input type="text" id="search" placeholder="Search goals...">
+    </div>
+    <div class="toolbar-field">
+      <label for="filterStatus" id="lblFilterStatus">Status filter</label>
+      <select id="filterStatus">
+        <option value="all">All statuses</option>
+        <option value="not-started">Not Started</option>
+        <option value="in-progress">In Progress</option>
+        <option value="on-track">On Track</option>
+        <option value="at-risk">At Risk</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div class="toolbar-field">
+      <label for="sortSelect" id="lblSort">Sort by</label>
+      <select id="sortSelect">
+        <option value="created">Newest</option>
+        <option value="priority">Priority</option>
+        <option value="status">Status</option>
+        <option value="deadline">Target Date</option>
+      </select>
+    </div>
+    <button type="button" class="btn gold" id="addBtn">+ Add Goal</button>
+  </div>
+
   <div id="goalList"></div>
-</div>
-<div class="overlay" id="overlay">
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <h2 id="modalTitle" class="serif">Add Goal</h2>
     <div class="field">
-      <label>Goal</label>
+      <label for="f_goal" id="lblGoal">Goal</label>
       <input type="text" id="f_goal" placeholder="e.g. Run a 10K">
+      <div class="field-error" id="errGoal" aria-live="polite"></div>
     </div>
     <div class="field-row">
       <div class="field">
-        <label>Category</label>
+        <label for="f_category" id="lblCategory">Category</label>
         <select id="f_category">
-          <option>Health</option>
-          <option>Personal Growth</option>
-          <option>Productivity</option>
-          <option>Finance</option>
-          <option>Relationships</option>
+          <option value="Health">Health</option>
+          <option value="Personal Growth">Personal Growth</option>
+          <option value="Productivity">Productivity</option>
+          <option value="Finance">Finance</option>
+          <option value="Relationships">Relationships</option>
         </select>
       </div>
       <div class="field">
-        <label>Frequency</label>
+        <label for="f_frequency" id="lblFrequency">Frequency</label>
         <select id="f_frequency">
-          <option>Daily</option>
-          <option>Weekly</option>
-          <option>Monthly</option>
-          <option>One-time</option>
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="Monthly">Monthly</option>
+          <option value="One-time">One-time</option>
         </select>
       </div>
     </div>
     <div class="field-row">
       <div class="field">
-        <label>Status</label>
+        <label for="f_status" id="lblStatus">Status</label>
         <select id="f_status">
           <option value="not-started">Not Started</option>
           <option value="in-progress" selected>In Progress</option>
@@ -317,7 +529,7 @@
         </select>
       </div>
       <div class="field">
-        <label>Priority</label>
+        <label for="f_priority" id="lblPriority">Priority</label>
         <select id="f_priority">
           <option value="high">High</option>
           <option value="medium" selected>Medium</option>
@@ -325,171 +537,970 @@
         </select>
       </div>
     </div>
-    <div class="field">
-      <label>Target Date (optional)</label>
-      <input type="date" id="f_deadline">
+    <div class="field-row">
+      <div class="field">
+        <label for="f_deadline" id="lblDeadline">Target Date (optional)</label>
+        <input type="date" id="f_deadline">
+      </div>
+      <div class="field">
+        <label for="f_streak" id="lblStreak">Check-in Count</label>
+        <input type="number" id="f_streak" min="0" step="1" value="0">
+      </div>
     </div>
     <div class="field">
-      <label>Notes</label>
+      <label for="f_notes" id="lblNotes">Notes</label>
       <textarea id="f_notes" placeholder="Any notes..."></textarea>
     </div>
     <div class="modal-actions">
-      <button class="btn ghost" id="cancelBtn">Cancel</button>
-      <button class="btn" id="saveBtn">Save Goal</button>
+      <button type="button" class="btn ghost" id="cancelBtn">Cancel</button>
+      <button type="button" class="btn" id="saveBtn">Save Goal</button>
     </div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
-<!-- Firebase Config -->
-<script src="firebase-config.js"></script>
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+
+<div id="pdfHost" aria-hidden="true"></div>
+
 <script>
+const STORAGE_KEY = 'ee-ets-goal-tracker-v1';
+
+const TRANSLATIONS = {
+  en: {
+    pageTitle: 'ETS Goal Tracker',
+    eyebrow: 'Empower Through Sports',
+    headerTitle: 'Goal Tracker',
+    headerSub: 'Set it, log it, keep it moving.',
+    notSavedYet: 'Not saved yet',
+    savedAt: 'Saved at {time}',
+    savingOff: 'Saving is off in this browser',
+    privacyLine: 'Your answers are saved only in this browser. Nothing is sent to anyone else. To keep a copy or move to another device, save a backup file.',
+    downloadPdf: 'Download PDF',
+    generatingPdf: 'Preparing PDF...',
+    pdfReady: 'PDF downloaded.',
+    pdfError: 'Could not generate PDF in this browser.',
+    startOver: 'Start over',
+    backupBtn: 'Save backup file',
+    restoreBtn: 'Load backup file',
+    restoreConfirm: 'Replace the goals here? Click again',
+    backupSaved: 'Backup file saved.',
+    backupEmpty: 'Add a goal first, then save a backup file.',
+    restoreDone: 'Backup loaded. Goals: {n}.',
+    restoreError: 'This file is not a Goal Tracker backup. Your goals were not changed.',
+    backupFilenamePrefix: 'ets-goals-backup',
+    startOverConfirm: 'Click again to clear everything',
+    clearedNotice: 'All goals and filters have been cleared.',
+    totalGoals: 'Total Goals',
+    inProgress: 'In Progress',
+    completed: 'Completed',
+    atRisk: 'At Risk',
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search goals...',
+    filterStatusLabel: 'Status filter',
+    allStatuses: 'All statuses',
+    sortLabel: 'Sort by',
+    sortNewest: 'Newest',
+    sortPriority: 'Priority',
+    sortStatus: 'Status',
+    sortDeadline: 'Target Date',
+    addGoalBtn: '+ Add Goal',
+    emptyTitle: 'No goals yet',
+    emptySub: 'Create your first goal to get started.',
+    emptyFilteredTitle: 'No matching goals',
+    emptyFilteredSub: 'Adjust your search or status filter to see your goals.',
+    modalAddTitle: 'Add Goal',
+    modalEditTitle: 'Edit Goal',
+    goalLabel: 'Goal',
+    goalPlaceholder: 'e.g. Run a 10K',
+    goalRequired: 'Please enter a goal name.',
+    categoryLabel: 'Category',
+    frequencyLabel: 'Frequency',
+    statusLabel: 'Status',
+    priorityLabel: 'Priority',
+    deadlineLabel: 'Target Date (optional)',
+    streakLabel: 'Check-in Count',
+    notesLabel: 'Notes',
+    notesPlaceholder: 'Any notes...',
+    cancelBtn: 'Cancel',
+    saveBtn: 'Save Goal',
+    goalSaved: 'Goal saved.',
+    goalDeleted: 'Goal deleted.',
+    logCheckinBtn: '+ Log Check-in',
+    checkinLogged: 'Check-in logged.',
+    editBtn: 'Edit',
+    deleteBtn: 'Delete',
+    deleteConfirmBtn: 'Delete?',
+    targetDatePrefix: 'Target:',
+    priorityPrefix: 'Priority:',
+    progressLabel: 'Progress',
+    checkinsUnit: 'check-ins',
+    categories: {
+      'Health': 'Health',
+      'Personal Growth': 'Personal Growth',
+      'Productivity': 'Productivity',
+      'Finance': 'Finance',
+      'Relationships': 'Relationships'
+    },
+    frequencies: {
+      'Daily': 'Daily',
+      'Weekly': 'Weekly',
+      'Monthly': 'Monthly',
+      'One-time': 'One-time'
+    },
+    statuses: {
+      'not-started': 'Not Started',
+      'in-progress': 'In Progress',
+      'on-track': 'On Track',
+      'at-risk': 'At Risk',
+      'completed': 'Completed'
+    },
+    priorities: {
+      'high': 'High',
+      'medium': 'Medium',
+      'low': 'Low'
+    },
+    pdfGeneratedOn: 'Generated on {date}',
+    pdfSummaryHeading: 'Summary',
+    pdfGoalsHeading: 'Goals',
+    pdfNone: 'No goals recorded.',
+    pdfFilenamePrefix: 'ets-goal-tracker'
+  },
+  fr: {
+    pageTitle: 'Suivi des objectifs ETS',
+    eyebrow: 'Empower Through Sports',
+    headerTitle: 'Suivi des objectifs',
+    headerSub: 'Définissez vos objectifs, consignez vos progrès, gardez le rythme.',
+    notSavedYet: 'Pas encore enregistré',
+    savedAt: 'Enregistré à {time}',
+    savingOff: 'L\'enregistrement est désactivé dans ce navigateur',
+    privacyLine: 'Vos réponses sont enregistrées seulement dans ce navigateur. Rien n\'est envoyé à personne d\'autre. Pour en garder une copie ou changer d\'appareil, enregistrez un fichier de sauvegarde.',
+    downloadPdf: 'Télécharger le PDF',
+    generatingPdf: 'Préparation du PDF...',
+    pdfReady: 'PDF téléchargé.',
+    pdfError: 'Impossible de générer le PDF dans ce navigateur.',
+    startOver: 'Recommencer',
+    backupBtn: 'Enregistrer une sauvegarde',
+    restoreBtn: 'Charger une sauvegarde',
+    restoreConfirm: 'Remplacer les objectifs actuels ? Cliquez encore',
+    backupSaved: 'Sauvegarde enregistrée.',
+    backupEmpty: 'Ajoutez d\'abord un objectif, puis enregistrez une sauvegarde.',
+    restoreDone: 'Sauvegarde chargée. Objectifs : {n}.',
+    restoreError: 'Ce fichier n\'est pas une sauvegarde du suivi des objectifs. Vos objectifs n\'ont pas été modifiés.',
+    backupFilenamePrefix: 'sauvegarde-objectifs-ets',
+    startOverConfirm: 'Cliquez de nouveau pour tout effacer',
+    clearedNotice: 'Tous les objectifs et filtres ont été effacés.',
+    totalGoals: 'Total des objectifs',
+    inProgress: 'En cours',
+    completed: 'Terminés',
+    atRisk: 'À risque',
+    searchLabel: 'Recherche',
+    searchPlaceholder: 'Rechercher un objectif...',
+    filterStatusLabel: 'Filtre de statut',
+    allStatuses: 'Tous les statuts',
+    sortLabel: 'Trier par',
+    sortNewest: 'Plus récents',
+    sortPriority: 'Priorité',
+    sortStatus: 'Statut',
+    sortDeadline: 'Date cible',
+    addGoalBtn: '+ Ajouter un objectif',
+    emptyTitle: 'Aucun objectif pour le moment',
+    emptySub: 'Créez votre premier objectif pour commencer.',
+    emptyFilteredTitle: 'Aucun objectif correspondant',
+    emptyFilteredSub: 'Modifiez votre recherche ou votre filtre de statut pour afficher vos objectifs.',
+    modalAddTitle: 'Ajouter un objectif',
+    modalEditTitle: 'Modifier l\'objectif',
+    goalLabel: 'Objectif',
+    goalPlaceholder: 'p. ex. Courir un 10 km',
+    goalRequired: 'Veuillez inscrire un objectif.',
+    categoryLabel: 'Catégorie',
+    frequencyLabel: 'Fréquence',
+    statusLabel: 'Statut',
+    priorityLabel: 'Priorité',
+    deadlineLabel: 'Date cible (facultatif)',
+    streakLabel: 'Nombre de suivis',
+    notesLabel: 'Notes',
+    notesPlaceholder: 'Notes complémentaires...',
+    cancelBtn: 'Annuler',
+    saveBtn: 'Enregistrer l\'objectif',
+    goalSaved: 'Objectif enregistré.',
+    goalDeleted: 'Objectif supprimé.',
+    logCheckinBtn: '+ Consigner un suivi',
+    checkinLogged: 'Suivi consigné.',
+    editBtn: 'Modifier',
+    deleteBtn: 'Supprimer',
+    deleteConfirmBtn: 'Supprimer ?',
+    targetDatePrefix: 'Échéance :',
+    priorityPrefix: 'Priorité :',
+    progressLabel: 'Progression',
+    checkinsUnit: 'suivis',
+    categories: {
+      'Health': 'Santé',
+      'Personal Growth': 'Développement personnel',
+      'Productivity': 'Productivité',
+      'Finance': 'Finances',
+      'Relationships': 'Relations'
+    },
+    frequencies: {
+      'Daily': 'Quotidienne',
+      'Weekly': 'Hebdomadaire',
+      'Monthly': 'Mensuelle',
+      'One-time': 'Ponctuelle'
+    },
+    statuses: {
+      'not-started': 'Non commencé',
+      'in-progress': 'En cours',
+      'on-track': 'En bonne voie',
+      'at-risk': 'À risque',
+      'completed': 'Terminé'
+    },
+    priorities: {
+      'high': 'Élevée',
+      'medium': 'Moyenne',
+      'low': 'Faible'
+    },
+    pdfGeneratedOn: 'Généré le {date}',
+    pdfSummaryHeading: 'Sommaire',
+    pdfGoalsHeading: 'Objectifs',
+    pdfNone: 'Aucun objectif enregistré.',
+    pdfFilenamePrefix: 'suivi-objectifs-ets'
+  }
+};
+
 const $ = (id) => document.getElementById(id);
-let db = null;
-let goals = [];
+
+let state = {
+  lang: 'en',
+  goals: [],
+  search: '',
+  filterStatus: 'all',
+  sortBy: 'created',
+  savedAt: null
+};
+
+let storageAvailable = true;
 let editingId = null;
-function initFirebase() {
-  if (!window.firebaseConfig) {
-    alert('Firebase config missing. Check firebase-config.js');
+let resetConfirmTimer = null;
+let resetConfirmActive = false;
+let restoreConfirmTimer = null;
+let deleteConfirmIds = {};
+let noticeTimer = null;
+
+function getLocalIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatDisplayDate(isoDate, lang) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  const parts = isoDate.split('-').map(Number);
+  const localDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  const locale = lang === 'fr' ? 'fr-CA' : 'en-CA';
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  }).format(localDate);
+}
+
+function formatDisplayTime(isoTimestamp, lang) {
+  if (!isoTimestamp) return '';
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return '';
+  if (lang === 'fr') {
+    const h = dt.getHours();
+    const m = String(dt.getMinutes()).padStart(2, '0');
+    return `${h} h ${m}`;
+  }
+  return new Intl.DateTimeFormat('en-CA', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  }).format(dt);
+}
+
+function detectInitialLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qLang = params.get('lang');
+    if (qLang === 'fr' || qLang === 'en') {
+      return qLang;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function updateUrlLang(lang) {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    window.history.replaceState({}, '', url.toString());
+  } catch (e) {}
+}
+
+function loadState() {
+  const urlLang = detectInitialLang();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state.lang = urlLang || (parsed.lang === 'fr' ? 'fr' : 'en');
+        state.goals = Array.isArray(parsed.goals) ? parsed.goals.filter(g => g && typeof g === 'object') : [];
+        state.search = typeof parsed.search === 'string' ? parsed.search : '';
+        state.filterStatus = typeof parsed.filterStatus === 'string' ? parsed.filterStatus : 'all';
+        state.sortBy = typeof parsed.sortBy === 'string' ? parsed.sortBy : 'created';
+        state.savedAt = typeof parsed.savedAt === 'string' ? parsed.savedAt : null;
+        return;
+      }
+    }
+  } catch (e) {
+    storageAvailable = false;
+  }
+  state.lang = urlLang || 'en';
+}
+
+function persistState() {
+  state.savedAt = new Date().toISOString();
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storageAvailable = true;
+  } catch (e) {
+    storageAvailable = false;
+  }
+  renderSavedLine();
+}
+
+function t(key) {
+  const dict = TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+  return dict[key] !== undefined ? dict[key] : TRANSLATIONS.en[key];
+}
+
+function renderSavedLine() {
+  const el = $('savedLine');
+  if (!storageAvailable) {
+    el.textContent = t('savingOff');
     return;
   }
-  try {
-    firebase.initializeApp(window.firebaseConfig);
-    db = firebase.database();
-    loadGoals();
-  } catch (error) {
-    alert('Firebase error: ' + error.message);
+  if (!state.savedAt) {
+    el.textContent = t('notSavedYet');
+    return;
+  }
+  const timeStr = formatDisplayTime(state.savedAt, state.lang);
+  el.textContent = t('savedAt').replace('{time}', timeStr);
+}
+
+function showInlineNotice(msg) {
+  const el = $('inlineNotice');
+  el.textContent = msg;
+  if (noticeTimer) clearTimeout(noticeTimer);
+  if (msg) {
+    noticeTimer = setTimeout(() => {
+      el.textContent = '';
+    }, 3500);
   }
 }
-function loadGoals() {
-  if (!db) return;
-  db.ref('goals').on('value', (snapshot) => {
-    const data = snapshot.val() || {};
-    goals = Object.values(data).filter(g => g && typeof g === 'object');
-    render();
+
+function applyTranslations() {
+  const lang = state.lang;
+  document.documentElement.lang = lang;
+  document.title = t('pageTitle');
+
+  $('btnLangEn').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+  $('btnLangFr').setAttribute('aria-pressed', lang === 'fr' ? 'true' : 'false');
+
+  $('txtEyebrow').textContent = t('eyebrow');
+  $('txtHeaderTitle').textContent = t('headerTitle');
+  $('txtHeaderSub').textContent = t('headerSub');
+  $('privacyLine').textContent = t('privacyLine');
+  $('pdfBtn').textContent = t('downloadPdf');
+  $('backupBtn').textContent = t('backupBtn');
+  $('restoreBtn').textContent = t(restoreConfirmTimer ? 'restoreConfirm' : 'restoreBtn');
+  if (!resetConfirmActive) {
+    $('resetBtn').textContent = t('startOver');
+  } else {
+    $('resetBtn').textContent = t('startOverConfirm');
+  }
+
+  $('lblSearch').textContent = t('searchLabel');
+  $('search').placeholder = t('searchPlaceholder');
+  $('lblFilterStatus').textContent = t('filterStatusLabel');
+
+  const filterOpts = $('filterStatus').options;
+  filterOpts[0].textContent = t('allStatuses');
+  filterOpts[1].textContent = t('statuses')['not-started'];
+  filterOpts[2].textContent = t('statuses')['in-progress'];
+  filterOpts[3].textContent = t('statuses')['on-track'];
+  filterOpts[4].textContent = t('statuses')['at-risk'];
+  filterOpts[5].textContent = t('statuses')['completed'];
+
+  $('lblSort').textContent = t('sortLabel');
+  const sortOpts = $('sortSelect').options;
+  sortOpts[0].textContent = t('sortNewest');
+  sortOpts[1].textContent = t('sortPriority');
+  sortOpts[2].textContent = t('sortStatus');
+  sortOpts[3].textContent = t('sortDeadline');
+
+  $('addBtn').textContent = t('addGoalBtn');
+
+  $('modalTitle').textContent = editingId ? t('modalEditTitle') : t('modalAddTitle');
+  $('lblGoal').textContent = t('goalLabel');
+  $('f_goal').placeholder = t('goalPlaceholder');
+  $('lblCategory').textContent = t('categoryLabel');
+
+  Array.from($('f_category').options).forEach(opt => {
+    opt.textContent = t('categories')[opt.value] || opt.value;
+  });
+
+  $('lblFrequency').textContent = t('frequencyLabel');
+  Array.from($('f_frequency').options).forEach(opt => {
+    opt.textContent = t('frequencies')[opt.value] || opt.value;
+  });
+
+  $('lblStatus').textContent = t('statusLabel');
+  Array.from($('f_status').options).forEach(opt => {
+    opt.textContent = t('statuses')[opt.value] || opt.value;
+  });
+
+  $('lblPriority').textContent = t('priorityLabel');
+  Array.from($('f_priority').options).forEach(opt => {
+    opt.textContent = t('priorities')[opt.value] || opt.value;
+  });
+
+  $('lblDeadline').textContent = t('deadlineLabel');
+  $('lblStreak').textContent = t('streakLabel');
+  $('lblNotes').textContent = t('notesLabel');
+  $('f_notes').placeholder = t('notesPlaceholder');
+  $('cancelBtn').textContent = t('cancelBtn');
+  $('saveBtn').textContent = t('saveBtn');
+
+  renderSavedLine();
+  render();
+}
+
+function getStatusProgress(status) {
+  switch (status) {
+    case 'completed': return 100;
+    case 'on-track': return 75;
+    case 'in-progress': return 50;
+    case 'at-risk': return 30;
+    default: return 0;
+  }
+}
+
+function getFilteredAndSortedGoals() {
+  const q = state.search.trim().toLowerCase();
+  const statusFilter = state.filterStatus;
+
+  const filtered = state.goals.filter(g => {
+    if (statusFilter !== 'all' && g.status !== statusFilter) return false;
+    if (!q) return true;
+    const catLabel = (t('categories')[g.category] || g.category || '').toLowerCase();
+    return (
+      (g.name || '').toLowerCase().includes(q) ||
+      (g.notes || '').toLowerCase().includes(q) ||
+      catLabel.includes(q)
+    );
+  });
+
+  const priorityRank = { high: 1, medium: 2, low: 3 };
+  const statusRank = { 'at-risk': 1, 'in-progress': 2, 'on-track': 3, 'not-started': 4, 'completed': 5 };
+
+  return filtered.slice().sort((a, b) => {
+    if (state.sortBy === 'priority') {
+      return (priorityRank[a.priority] || 9) - (priorityRank[b.priority] || 9);
+    }
+    if (state.sortBy === 'status') {
+      return (statusRank[a.status] || 9) - (statusRank[b.status] || 9);
+    }
+    if (state.sortBy === 'deadline') {
+      const da = a.deadline || '9999-12-31';
+      const db = b.deadline || '9999-12-31';
+      return da.localeCompare(db);
+    }
+    return (b.created || '').localeCompare(a.created || '');
   });
 }
-function saveGoal(goal) {
-  if (!db) return;
-  const id = goal.id || 'g' + Date.now();
-  goal.id = id;
-  db.ref('goals/' + id).set(goal, (error) => {
-    if (error) showToast('Save failed');
-    else showToast('Goal saved!');
-  });
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text == null ? '' : String(text);
+  return div.innerHTML;
 }
-function deleteGoal(id) {
-  if (!db) return;
-  if (!confirm('Delete this goal?')) return;
-  db.ref('goals/' + id).remove((error) => {
-    if (error) showToast('Delete failed');
-    else showToast('Goal deleted');
-  });
-}
+
 function render() {
   const list = $('goalList');
   const dash = $('dash');
-  if (!goals.length) {
-    list.innerHTML = '<div class="empty"><h2>No goals yet</h2><p>Create your first goal to get started</p></div>';
-    dash.innerHTML = '<div class="card"><div class="num">0</div><div class="lbl">Total Goals</div></div>' +
-      '<div class="card"><div class="num">0</div><div class="lbl">In Progress</div></div>' +
-      '<div class="card"><div class="num">0</div><div class="lbl">Completed</div></div>' +
-      '<div class="card"><div class="num">0</div><div class="lbl">At Risk</div></div>';
+
+  const total = state.goals.length;
+  const inProgress = state.goals.filter(g => g.status === 'in-progress' || g.status === 'on-track').length;
+  const completed = state.goals.filter(g => g.status === 'completed').length;
+  const atRisk = state.goals.filter(g => g.status === 'at-risk').length;
+
+  dash.innerHTML = `
+    <div class="card"><div class="num">${total}</div><div class="lbl">${escapeHtml(t('totalGoals'))}</div></div>
+    <div class="card"><div class="num">${inProgress}</div><div class="lbl">${escapeHtml(t('inProgress'))}</div></div>
+    <div class="card"><div class="num">${completed}</div><div class="lbl">${escapeHtml(t('completed'))}</div></div>
+    <div class="card"><div class="num">${atRisk}</div><div class="lbl">${escapeHtml(t('atRisk'))}</div></div>
+  `;
+
+  if (!state.goals.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <h2>${escapeHtml(t('emptyTitle'))}</h2>
+        <p>${escapeHtml(t('emptySub'))}</p>
+      </div>
+    `;
     return;
   }
-  const total = goals.length;
-  const inProgress = goals.filter(g => g.status === 'in-progress').length;
-  const completed = goals.filter(g => g.status === 'completed').length;
-  const atRisk = goals.filter(g => g.status === 'at-risk').length;
-  dash.innerHTML = `
-    <div class="card"><div class="num">${total}</div><div class="lbl">Total Goals</div></div>
-    <div class="card"><div class="num">${inProgress}</div><div class="lbl">In Progress</div></div>
-    <div class="card"><div class="num">${completed}</div><div class="lbl">Completed</div></div>
-    <div class="card"><div class="num">${atRisk}</div><div class="lbl">At Risk</div></div>
-  `;
-  list.innerHTML = goals.map(goal => `
-    <div class="goal-card">
-      <div class="goal-header">
-        <div>
-          <div class="goal-title">${escapeHtml(goal.name)}</div>
-          <div class="goal-meta">${goal.category} • ${goal.frequency}</div>
-          <span class="goal-status ${goal.status}">${goal.status}</span>
+
+  const visibleGoals = getFilteredAndSortedGoals();
+  if (!visibleGoals.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <h2>${escapeHtml(t('emptyFilteredTitle'))}</h2>
+        <p>${escapeHtml(t('emptyFilteredSub'))}</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = visibleGoals.map(goal => {
+    const statusText = t('statuses')[goal.status] || goal.status;
+    const catText = t('categories')[goal.category] || goal.category;
+    const freqText = t('frequencies')[goal.frequency] || goal.frequency;
+    const prioText = t('priorities')[goal.priority] || goal.priority;
+    const pct = getStatusProgress(goal.status);
+    const streakCount = Math.max(0, Math.floor(Number(goal.streak) || 0));
+    const deadlineFormatted = goal.deadline ? formatDisplayDate(goal.deadline, state.lang) : '';
+    const isDeleteConfirm = Boolean(deleteConfirmIds[goal.id]);
+
+    return `
+      <div class="goal-card">
+        <div class="goal-header">
+          <div>
+            <div class="goal-title">${escapeHtml(goal.name)}</div>
+            <div class="goal-meta">${escapeHtml(catText)} &bull; ${escapeHtml(freqText)}${deadlineFormatted ? ' &bull; ' + escapeHtml(t('targetDatePrefix')) + ' ' + escapeHtml(deadlineFormatted) : ''}</div>
+            <div class="badges">
+              <span class="goal-status ${escapeHtml(goal.status)}">${escapeHtml(statusText)}</span>
+              <span class="priority-badge">${escapeHtml(t('priorityPrefix'))} ${escapeHtml(prioText)}</span>
+            </div>
+          </div>
+        </div>
+        ${goal.notes ? '<div class="notes">' + escapeHtml(goal.notes) + '</div>' : ''}
+        <div class="progressbar-wrap">
+          <div class="progressbar-label">
+            <span>${escapeHtml(t('progressLabel'))}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progressbar">
+            <div class="progressbar-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="goal-bottom">
+          <div class="streak"><b>${streakCount}</b> ${escapeHtml(t('checkinsUnit'))}</div>
+          <div class="actions">
+            <button type="button" class="btn ghost small" data-action="checkin" data-id="${escapeHtml(goal.id)}">${escapeHtml(t('logCheckinBtn'))}</button>
+            <button type="button" class="btn ghost small" data-action="edit" data-id="${escapeHtml(goal.id)}">${escapeHtml(t('editBtn'))}</button>
+            <button type="button" class="btn ${isDeleteConfirm ? 'danger-confirm' : 'ghost'} small" data-action="delete" data-id="${escapeHtml(goal.id)}">${escapeHtml(isDeleteConfirm ? t('deleteConfirmBtn') : t('deleteBtn'))}</button>
+          </div>
         </div>
       </div>
-      ${goal.notes ? '<div class="notes">' + escapeHtml(goal.notes) + '</div>' : ''}
-      <div class="goal-bottom">
-        <div class="actions">
-          <button class="btn ghost small" onclick="editGoal('${goal.id}')">Edit</button>
-          <button class="btn ghost small" onclick="deleteGoal('${goal.id}')">Delete</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
-function editGoal(id) {
-  const goal = goals.find(g => g.id === id);
-  if (!goal) return;
-  editingId = id;
-  $('modalTitle').textContent = 'Edit Goal';
-  $('f_goal').value = goal.name;
-  $('f_category').value = goal.category;
-  $('f_frequency').value = goal.frequency;
-  $('f_status').value = goal.status;
-  $('f_priority').value = goal.priority;
-  $('f_deadline').value = goal.deadline || '';
-  $('f_notes').value = goal.notes || '';
-  $('overlay').classList.add('show');
-}
-function showModal() {
+
+function openAddModal() {
   editingId = null;
-  $('modalTitle').textContent = 'Add Goal';
+  $('modalTitle').textContent = t('modalAddTitle');
+  $('errGoal').textContent = '';
   $('f_goal').value = '';
   $('f_category').value = 'Health';
   $('f_frequency').value = 'Daily';
   $('f_status').value = 'in-progress';
   $('f_priority').value = 'medium';
   $('f_deadline').value = '';
+  $('f_streak').value = '0';
   $('f_notes').value = '';
   $('overlay').classList.add('show');
+  $('f_goal').focus();
 }
-function hideModal() {
+
+function openEditModal(id) {
+  const goal = state.goals.find(g => g.id === id);
+  if (!goal) return;
+  editingId = id;
+  $('modalTitle').textContent = t('modalEditTitle');
+  $('errGoal').textContent = '';
+  $('f_goal').value = goal.name || '';
+  $('f_category').value = goal.category || 'Health';
+  $('f_frequency').value = goal.frequency || 'Daily';
+  $('f_status').value = goal.status || 'in-progress';
+  $('f_priority').value = goal.priority || 'medium';
+  $('f_deadline').value = goal.deadline || '';
+  $('f_streak').value = String(Math.max(0, Math.floor(Number(goal.streak) || 0)));
+  $('f_notes').value = goal.notes || '';
+  $('overlay').classList.add('show');
+  $('f_goal').focus();
+}
+
+function closeModal() {
   $('overlay').classList.remove('show');
+  $('errGoal').textContent = '';
 }
-function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1800);
-}
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-$('addBtn').onclick = showModal;
-$('cancelBtn').onclick = hideModal;
-$('saveBtn').onclick = () => {
-  const goal = {
-    id: editingId,
-    name: $('f_goal').value,
-    category: $('f_category').value,
-    frequency: $('f_frequency').value,
-    status: $('f_status').value,
-    priority: $('f_priority').value,
-    deadline: $('f_deadline').value,
-    notes: $('f_notes').value,
-    created: editingId ? undefined : new Date().toISOString()
-  };
-  if (!goal.name) {
-    showToast('Goal name required');
+
+function handleSaveGoal() {
+  const nameVal = $('f_goal').value.trim();
+  if (!nameVal) {
+    $('errGoal').textContent = t('goalRequired');
+    $('f_goal').focus();
     return;
   }
-  saveGoal(goal);
-  hideModal();
-};
-window.addEventListener('DOMContentLoaded', initFirebase);
+  $('errGoal').textContent = '';
+
+  const streakVal = Math.max(0, Math.floor(Number($('f_streak').value) || 0));
+
+  if (editingId) {
+    const idx = state.goals.findIndex(g => g.id === editingId);
+    if (idx !== -1) {
+      state.goals[idx] = {
+        ...state.goals[idx],
+        name: nameVal,
+        category: $('f_category').value,
+        frequency: $('f_frequency').value,
+        status: $('f_status').value,
+        priority: $('f_priority').value,
+        deadline: $('f_deadline').value,
+        streak: streakVal,
+        notes: $('f_notes').value.trim()
+      };
+    }
+  } else {
+    state.goals.unshift({
+      id: 'g' + Date.now() + Math.floor(Math.random() * 1000),
+      name: nameVal,
+      category: $('f_category').value,
+      frequency: $('f_frequency').value,
+      status: $('f_status').value,
+      priority: $('f_priority').value,
+      deadline: $('f_deadline').value,
+      streak: streakVal,
+      notes: $('f_notes').value.trim(),
+      created: new Date().toISOString()
+    });
+  }
+
+  persistState();
+  render();
+  closeModal();
+  showInlineNotice(t('goalSaved'));
+}
+
+function handleGoalAction(e) {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.getAttribute('data-action');
+  const id = btn.getAttribute('data-id');
+  if (!id) return;
+
+  if (action === 'edit') {
+    openEditModal(id);
+    return;
+  }
+
+  if (action === 'checkin') {
+    const goal = state.goals.find(g => g.id === id);
+    if (!goal) return;
+    goal.streak = Math.max(0, Math.floor(Number(goal.streak) || 0)) + 1;
+    persistState();
+    render();
+    showInlineNotice(t('checkinLogged'));
+    return;
+  }
+
+  if (action === 'delete') {
+    if (!deleteConfirmIds[id]) {
+      deleteConfirmIds[id] = setTimeout(() => {
+        delete deleteConfirmIds[id];
+        render();
+      }, 4000);
+      render();
+    } else {
+      clearTimeout(deleteConfirmIds[id]);
+      delete deleteConfirmIds[id];
+      state.goals = state.goals.filter(g => g.id !== id);
+      persistState();
+      render();
+      showInlineNotice(t('goalDeleted'));
+    }
+  }
+}
+
+function saveBackup() {
+  if (!state.goals.length) {
+    showInlineNotice(t('backupEmpty'));
+    return;
+  }
+  const payload = { app: 'ets-goal-tracker', version: 1, exportedAt: new Date().toISOString(), goals: state.goals };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${t('backupFilenamePrefix')}-${getLocalIsoDate()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showInlineNotice(t('backupSaved'));
+}
+
+function clearRestoreConfirm() {
+  clearTimeout(restoreConfirmTimer);
+  restoreConfirmTimer = null;
+  $('restoreBtn').textContent = t('restoreBtn');
+  $('restoreBtn').classList.remove('danger-confirm');
+}
+
+function handleRestoreClick() {
+  if (state.goals.length && !restoreConfirmTimer) {
+    restoreConfirmTimer = setTimeout(clearRestoreConfirm, 4000);
+    $('restoreBtn').textContent = t('restoreConfirm');
+    $('restoreBtn').classList.add('danger-confirm');
+    return;
+  }
+  clearRestoreConfirm();
+  $('restoreFile').value = '';
+  $('restoreFile').click();
+}
+
+// Only known fields and values are kept, so a damaged or edited file can't break the page.
+function cleanBackupGoal(g, index) {
+  if (!g || typeof g !== 'object') return null;
+  const name = typeof g.name === 'string' ? g.name.trim() : '';
+  if (!name) return null;
+  const pick = (value, group, fallback) => (Object.keys(TRANSLATIONS.en[group]).includes(value) ? value : fallback);
+  return {
+    id: 'g' + Date.now() + '-' + index,
+    name: name,
+    category: pick(g.category, 'categories', 'Health'),
+    frequency: pick(g.frequency, 'frequencies', 'Daily'),
+    status: pick(g.status, 'statuses', 'not-started'),
+    priority: pick(g.priority, 'priorities', 'medium'),
+    deadline: /^\d{4}-\d{2}-\d{2}$/.test(g.deadline) ? g.deadline : '',
+    streak: Math.max(0, Math.floor(Number(g.streak) || 0)),
+    notes: typeof g.notes === 'string' ? g.notes : '',
+    created: typeof g.created === 'string' ? g.created : new Date().toISOString()
+  };
+}
+
+async function handleRestoreFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.app !== 'ets-goal-tracker' || !Array.isArray(data.goals)) throw new Error('not a backup');
+    const goals = data.goals.map(cleanBackupGoal).filter(Boolean);
+    if (!goals.length) throw new Error('no goals');
+    state.goals = goals;
+    state.search = '';
+    state.filterStatus = 'all';
+    $('search').value = '';
+    $('filterStatus').value = 'all';
+    persistState();
+    render();
+    showInlineNotice(t('restoreDone').replace('{n}', String(goals.length)));
+  } catch (err) {
+    showInlineNotice(t('restoreError'));
+  }
+}
+
+function handleStartOver() {
+  if (!resetConfirmActive) {
+    resetConfirmActive = true;
+    $('resetBtn').textContent = t('startOverConfirm');
+    $('resetBtn').classList.add('danger-confirm');
+    resetConfirmTimer = setTimeout(() => {
+      resetConfirmActive = false;
+      $('resetBtn').textContent = t('startOver');
+      $('resetBtn').classList.remove('danger-confirm');
+    }, 4000);
+    return;
+  }
+
+  clearTimeout(resetConfirmTimer);
+  resetConfirmActive = false;
+  $('resetBtn').textContent = t('startOver');
+  $('resetBtn').classList.remove('danger-confirm');
+
+  const keepLang = state.lang;
+  state = {
+    lang: keepLang,
+    goals: [],
+    search: '',
+    filterStatus: 'all',
+    sortBy: 'created',
+    savedAt: null
+  };
+  deleteConfirmIds = {};
+  $('search').value = '';
+  $('filterStatus').value = 'all';
+  $('sortSelect').value = 'created';
+
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+
+  renderSavedLine();
+  render();
+  showInlineNotice(t('clearedNotice'));
+}
+
+function switchLanguage(newLang) {
+  if (newLang !== 'en' && newLang !== 'fr') return;
+  state.lang = newLang;
+  updateUrlLang(newLang);
+  persistState();
+  applyTranslations();
+}
+
+function exportPdf() {
+  if (typeof window.html2pdf !== 'function') {
+    showInlineNotice(t('pdfError'));
+    return;
+  }
+
+  showInlineNotice(t('generatingPdf'));
+
+  const isoToday = getLocalIsoDate();
+  const formattedToday = formatDisplayDate(isoToday, state.lang);
+  const total = state.goals.length;
+  const inProgress = state.goals.filter(g => g.status === 'in-progress' || g.status === 'on-track').length;
+  const completed = state.goals.filter(g => g.status === 'completed').length;
+  const atRisk = state.goals.filter(g => g.status === 'at-risk').length;
+
+  const goalsHtml = state.goals.length
+    ? state.goals.map(g => {
+        const statusText = t('statuses')[g.status] || g.status;
+        const catText = t('categories')[g.category] || g.category;
+        const freqText = t('frequencies')[g.frequency] || g.frequency;
+        const prioText = t('priorities')[g.priority] || g.priority;
+        const pct = getStatusProgress(g.status);
+        const streakCount = Math.max(0, Math.floor(Number(g.streak) || 0));
+        const deadlineFormatted = g.deadline ? formatDisplayDate(g.deadline, state.lang) : '';
+
+        return `
+          <div class="pdf-block" style="border:1px solid #d9d2c5; border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#faf8f4;">
+            <div style="font-size:15px; font-weight:700; color:#1a3228; margin-bottom:4px;">${escapeHtml(g.name)}</div>
+            <div style="font-size:12px; color:#3d6b52; margin-bottom:6px;">
+              ${escapeHtml(catText)} | ${escapeHtml(freqText)} | ${escapeHtml(t('priorityPrefix'))} ${escapeHtml(prioText)}${deadlineFormatted ? ' | ' + escapeHtml(t('targetDatePrefix')) + ' ' + escapeHtml(deadlineFormatted) : ''}
+            </div>
+            <div style="font-size:12px; color:#1a3228; margin-bottom:4px;">
+              <strong>${escapeHtml(statusText)}</strong> (${pct}%) &bull; ${streakCount} ${escapeHtml(t('checkinsUnit'))}
+            </div>
+            ${g.notes ? `<div style="font-size:12px; color:#333; margin-top:6px; white-space:pre-wrap; border-top:1px solid #e6dfd3; padding-top:6px;">${escapeHtml(g.notes)}</div>` : ''}
+          </div>
+        `;
+      }).join('')
+    : `<p style="font-size:13px; color:#52615a;">${escapeHtml(t('pdfNone'))}</p>`;
+
+  const host = $('pdfHost');
+  host.innerHTML = `
+    <div style="padding:8px; color:#1a3228; font-family:'DM Sans', Arial, sans-serif;">
+      <div style="border-bottom:2px solid #1a3228; padding-bottom:10px; margin-bottom:16px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:#3d6b52;">${escapeHtml(t('eyebrow'))}</div>
+        <div style="font-size:24px; font-weight:700; color:#1a3228; margin-top:2px;">${escapeHtml(t('headerTitle'))}</div>
+        <div style="font-size:12px; color:#52615a; margin-top:4px;">${escapeHtml(t('pdfGeneratedOn').replace('{date}', formattedToday))}</div>
+      </div>
+
+      <div class="pdf-block" style="margin-bottom:18px;">
+        <div style="font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#3d6b52; margin-bottom:8px;">${escapeHtml(t('pdfSummaryHeading'))}</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <tr>
+            <td style="border:1px solid #d9d2c5; padding:8px; background:#f5f0e8;"><strong>${escapeHtml(t('totalGoals'))}:</strong> ${total}</td>
+            <td style="border:1px solid #d9d2c5; padding:8px; background:#f5f0e8;"><strong>${escapeHtml(t('inProgress'))}:</strong> ${inProgress}</td>
+            <td style="border:1px solid #d9d2c5; padding:8px; background:#f5f0e8;"><strong>${escapeHtml(t('completed'))}:</strong> ${completed}</td>
+            <td style="border:1px solid #d9d2c5; padding:8px; background:#f5f0e8;"><strong>${escapeHtml(t('atRisk'))}:</strong> ${atRisk}</td>
+          </tr>
+        </table>
+      </div>
+
+      <div>
+        <div style="font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#3d6b52; margin-bottom:8px;">${escapeHtml(t('pdfGoalsHeading'))}</div>
+        ${goalsHtml}
+      </div>
+    </div>
+  `;
+
+  const filename = `${t('pdfFilenamePrefix')}-${isoToday}.pdf`;
+  const opt = {
+    margin: 36,
+    filename: filename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, scrollX: 0, scrollY: 0 },
+    jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-block'] }
+  };
+
+  window.html2pdf().set(opt).from(host.firstElementChild).save().then(() => {
+    host.innerHTML = '';
+    showInlineNotice(t('pdfReady'));
+  }).catch(() => {
+    host.innerHTML = '';
+    showInlineNotice(t('pdfError'));
+  });
+}
+
+function init() {
+  loadState();
+
+  $('search').value = state.search;
+  $('filterStatus').value = state.filterStatus;
+  $('sortSelect').value = state.sortBy;
+
+  $('btnLangEn').addEventListener('click', () => switchLanguage('en'));
+  $('btnLangFr').addEventListener('click', () => switchLanguage('fr'));
+
+  $('search').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    persistState();
+    render();
+  });
+
+  $('filterStatus').addEventListener('change', (e) => {
+    state.filterStatus = e.target.value;
+    persistState();
+    render();
+  });
+
+  $('sortSelect').addEventListener('change', (e) => {
+    state.sortBy = e.target.value;
+    persistState();
+    render();
+  });
+
+  $('addBtn').addEventListener('click', openAddModal);
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('saveBtn').addEventListener('click', handleSaveGoal);
+  $('goalList').addEventListener('click', handleGoalAction);
+  $('resetBtn').addEventListener('click', handleStartOver);
+  $('pdfBtn').addEventListener('click', exportPdf);
+  $('backupBtn').addEventListener('click', saveBackup);
+  $('restoreBtn').addEventListener('click', handleRestoreClick);
+  $('restoreFile').addEventListener('change', handleRestoreFile);
+
+  $('overlay').addEventListener('click', (e) => {
+    if (e.target === $('overlay')) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('overlay').classList.contains('show')) {
+      closeModal();
+    }
+  });
+
+  applyTranslations();
+}
+
+window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
